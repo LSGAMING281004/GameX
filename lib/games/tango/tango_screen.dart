@@ -1,16 +1,26 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/game_layout_wrapper.dart';
+import '../../core/models/game_meta.dart';
 import 'tango_logic.dart';
 
 class TangoScreen extends StatefulWidget {
-  const TangoScreen({super.key});
+  final GameDifficulty difficulty;
+  const TangoScreen({super.key, this.difficulty = GameDifficulty.medium});
 
   @override
   State<TangoScreen> createState() => _TangoScreenState();
 }
 
 class _TangoScreenState extends State<TangoScreen> {
-  final TangoLogic _logic = TangoLogic();
+  late TangoLogic _logic;
+  late GameDifficulty _difficulty;
+
+  @override
+  void initState() {
+    super.initState();
+    _difficulty = widget.difficulty;
+    _logic = TangoLogic(difficulty: _difficulty);
+  }
 
   void _onCellTap(int r, int c) {
     setState(() {
@@ -20,7 +30,14 @@ class _TangoScreenState extends State<TangoScreen> {
 
   void _resetGame() {
     setState(() {
-      _logic.initGame();
+      _logic = TangoLogic(difficulty: _difficulty);
+    });
+  }
+
+  void _changeDifficulty(GameDifficulty d) {
+    setState(() {
+      _difficulty = d;
+      _logic = TangoLogic(difficulty: d);
     });
   }
 
@@ -29,6 +46,8 @@ class _TangoScreenState extends State<TangoScreen> {
     return GameLayoutWrapper(
       title: 'Tango',
       onReset: _resetGame,
+      difficulty: _difficulty,
+      onDifficultyChanged: _changeDifficulty,
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -55,7 +74,7 @@ class _TangoScreenState extends State<TangoScreen> {
         borderRadius: BorderRadius.circular(15),
       ),
       child: const Text(
-        "Fill the grid with Sun and Moon.\nNo more than 2 of the same adjacent.\nEach row/col must be balanced.",
+        "Fill the grid with Sun and Moon.\nNo more than 2 of the same adjacent.\nEach row/col must be balanced.\n= means same, × means opposite.",
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
       ),
@@ -99,25 +118,33 @@ class _TangoScreenState extends State<TangoScreen> {
 
   Widget _buildCell(int r, int c) {
     TangoSymbol sym = _logic.grid[r][c];
-    
+    bool isPrefilled = _logic.prefilled[r][c];
+
+    double iconSize = _logic.size <= 4 ? 30 : (_logic.size <= 6 ? 24 : 18);
+
     return GestureDetector(
       onTap: () => _onCellTap(r, c),
       child: Container(
         decoration: BoxDecoration(
+          color: isPrefilled ? Colors.white.withValues(alpha: 0.05) : Colors.transparent,
           border: Border.all(color: Colors.white10, width: 0.5),
         ),
         child: Center(
-          child: _getSymbolIcon(sym),
+          child: _getSymbolIcon(sym, iconSize, isPrefilled),
         ),
       ),
     );
   }
 
-  Widget? _getSymbolIcon(TangoSymbol sym) {
+  Widget? _getSymbolIcon(TangoSymbol sym, double size, bool isPrefilled) {
     if (sym == TangoSymbol.sun) {
-      return const Icon(Icons.wb_sunny, color: Colors.orangeAccent, size: 24);
+      return Icon(Icons.wb_sunny,
+          color: isPrefilled ? Colors.orange : Colors.orangeAccent,
+          size: size);
     } else if (sym == TangoSymbol.moon) {
-      return const Icon(Icons.nightlight_round, color: Colors.blueAccent, size: 24);
+      return Icon(Icons.nightlight_round,
+          color: isPrefilled ? Colors.blue : Colors.blueAccent,
+          size: size);
     }
     return null;
   }
@@ -130,24 +157,27 @@ class _TangoScreenState extends State<TangoScreen> {
           children: _logic.connections.map((conn) {
             double x = ((conn.c1 + conn.c2) / 2 + 0.5) * cellSize;
             double y = ((conn.r1 + conn.r2) / 2 + 0.5) * cellSize;
-            
+
+            double badgeSize = _logic.size <= 4 ? 22 : (_logic.size <= 6 ? 20 : 16);
+            double fontSize = _logic.size <= 4 ? 14 : (_logic.size <= 6 ? 12 : 10);
+
             return Positioned(
-              left: x - 10,
-              top: y - 10,
+              left: x - badgeSize / 2,
+              top: y - badgeSize / 2,
               child: Container(
-                width: 20,
-                height: 20,
+                width: badgeSize,
+                height: badgeSize,
                 decoration: const BoxDecoration(
                   color: Color(0xFF1E1E2C),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
-                    conn.isEquals ? "=" : "x",
+                    conn.isEquals ? "=" : "×",
                     style: TextStyle(
                       color: conn.isEquals ? Colors.greenAccent : Colors.redAccent,
                       fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontSize: fontSize,
                     ),
                   ),
                 ),
@@ -160,10 +190,21 @@ class _TangoScreenState extends State<TangoScreen> {
   }
 
   Widget _buildWinMessage() {
-    return const Column(
+    return Column(
       children: [
-        Text("Balanced! Tango Master ☀️🌙", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.greenAccent)),
-        SizedBox(height: 20),
+        const Text("Balanced! Tango Master ☀️🌙",
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.greenAccent)),
+        const SizedBox(height: 20),
+        ElevatedButton(
+          onPressed: _resetGame,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          ),
+          child: const Text("Next Puzzle"),
+        ),
       ],
     );
   }

@@ -42,61 +42,67 @@ class _SnakeGameScreenState extends State<SnakeGameScreen> {
       child: Column(
         children: [
           _buildScoreBoard(),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Container(
-                  margin: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardTheme.color,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white12, width: 2),
-                  ),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: SnakeGameLogic.colCount,
-                    ),
-                    itemCount: SnakeGameLogic.rowCount * SnakeGameLogic.colCount,
-                    itemBuilder: (context, index) {
-                      if (_logic.snake.contains(index)) {
-                        return _buildSnakePart(index == _logic.snake.first);
-                      } else if (_logic.food == index) {
-                        return _buildFood();
-                      } else {
-                        return const SizedBox();
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ),
+          const SizedBox(height: 12),
+          _buildSnakeGrid(),
+          const SizedBox(height: 12),
           _buildControls(),
-          if (_logic.isGameOver) _buildGameOverOverlay(),
+          if (_logic.isGameOver) _buildGameOverBanner(),
+          const SizedBox(height: 20),
         ],
       ),
     );
   }
 
   Widget _buildScoreBoard() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          'Score: ${_logic.score}',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(20),
       ),
+      child: Text(
+        'Score: ${_logic.score}',
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+      ),
+    );
+  }
+
+  /// Uses LayoutBuilder so the grid is a square that fits the available width.
+  Widget _buildSnakeGrid() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double size = constraints.maxWidth.clamp(200.0, 400.0);
+        return SizedBox(
+          width: size,
+          height: size,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardTheme.color,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white12, width: 2),
+            ),
+            child: GridView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: SnakeGameLogic.colCount,
+              ),
+              itemCount: SnakeGameLogic.rowCount * SnakeGameLogic.colCount,
+              itemBuilder: (context, index) {
+                if (_logic.snake.contains(index)) {
+                  return _buildSnakePart(index == _logic.snake.first);
+                } else if (_logic.food == index) {
+                  return _buildFood();
+                } else {
+                  return const SizedBox();
+                }
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -122,7 +128,7 @@ class _SnakeGameScreenState extends State<SnakeGameScreen> {
 
   Widget _buildControls() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 32.0),
+      padding: const EdgeInsets.only(bottom: 8.0),
       child: Column(
         children: [
           Row(
@@ -171,35 +177,38 @@ class _SnakeGameScreenState extends State<SnakeGameScreen> {
     );
   }
 
-  Widget _buildGameOverOverlay() {
+  Widget _buildGameOverBanner() {
     return Container(
-      color: Colors.black.withValues(alpha: 0.8),
-      alignment: Alignment.center,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.black87,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Text(
             'GAME OVER',
             style: TextStyle(
               color: Colors.redAccent,
-              fontSize: 48,
+              fontSize: 32,
               fontWeight: FontWeight.bold,
               letterSpacing: 4,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           Text(
             'Final Score: ${_logic.score}',
-            style: const TextStyle(color: Colors.white, fontSize: 24),
+            style: const TextStyle(color: Colors.white, fontSize: 20),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 16),
           ElevatedButton(
             onPressed: _resetGame,
             style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('RETRY', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            child: const Text('RETRY', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

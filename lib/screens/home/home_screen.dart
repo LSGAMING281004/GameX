@@ -73,64 +73,7 @@ class _GameCard extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Select Mode for ${game.title}',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                if (game.supportedModes.contains(GameMode.playWithBot))
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    icon: const Icon(Icons.smart_toy),
-                    label: const Text('Play with Bot', style: TextStyle(fontSize: 16)),
-                    onPressed: () {
-                      Navigator.pop(context); // Close sheet
-                      Navigator.pushNamed(
-                        context,
-                        game.route,
-                        arguments: GameMode.playWithBot,
-                      );
-                    },
-                  ),
-                const SizedBox(height: 12),
-                if (game.supportedModes.contains(GameMode.playWithFriend))
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    icon: const Icon(Icons.people),
-                    label: const Text('Play with Friend', style: TextStyle(fontSize: 16)),
-                    onPressed: () {
-                      Navigator.pop(context); // Close sheet
-                      Navigator.pushNamed(
-                        context,
-                        game.route,
-                        arguments: GameMode.playWithFriend,
-                      );
-                    },
-                  ),
-              ],
-            ),
-          ),
-        );
+        return _ModeSelectionSheet(game: game);
       },
     );
   }
@@ -178,26 +121,166 @@ class _GameCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  game.title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Flexible(
+                  child: Text(
+                    game.title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  game.description,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    height: 1.2,
+                Flexible(
+                  child: Text(
+                    game.description,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      height: 1.2,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ModeSelectionSheet extends StatefulWidget {
+  final GameMeta game;
+
+  const _ModeSelectionSheet({required this.game});
+
+  @override
+  State<_ModeSelectionSheet> createState() => _ModeSelectionSheetState();
+}
+
+class _ModeSelectionSheetState extends State<_ModeSelectionSheet> {
+  GameDifficulty _selectedDifficulty = GameDifficulty.medium;
+
+  Color _difficultyColor(GameDifficulty d) {
+    switch (d) {
+      case GameDifficulty.easy:
+        return Colors.greenAccent;
+      case GameDifficulty.medium:
+        return Colors.orangeAccent;
+      case GameDifficulty.hard:
+        return Colors.redAccent;
+    }
+  }
+
+  String _difficultyLabel(GameDifficulty d) {
+    switch (d) {
+      case GameDifficulty.easy:
+        return 'Easy';
+      case GameDifficulty.medium:
+        return 'Medium';
+      case GameDifficulty.hard:
+        return 'Hard';
+    }
+  }
+
+  void _launchGame(GameMode mode) {
+    Navigator.pop(context); // Close sheet
+    Navigator.pushNamed(
+      context,
+      widget.game.route,
+      arguments: GameRouteArgs(mode: mode, difficulty: _selectedDifficulty),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.game.title,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            // Difficulty selector (if supported)
+            if (widget.game.supportsDifficulty) ...[
+              Text(
+                'Difficulty',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white70,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: GameDifficulty.values.map((d) {
+                  bool isSelected = d == _selectedDifficulty;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: ChoiceChip(
+                      label: Text(
+                        _difficultyLabel(d),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: isSelected ? Colors.black : _difficultyColor(d),
+                        ),
+                      ),
+                      selected: isSelected,
+                      selectedColor: _difficultyColor(d),
+                      backgroundColor: _difficultyColor(d).withValues(alpha: 0.15),
+                      side: BorderSide(
+                        color: _difficultyColor(d).withValues(alpha: 0.4),
+                      ),
+                      onSelected: (_) {
+                        setState(() {
+                          _selectedDifficulty = d;
+                        });
+                      },
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 20),
+            ],
+            // Mode buttons
+            if (widget.game.supportedModes.contains(GameMode.playWithBot))
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.smart_toy),
+                label: const Text('Play with Bot', style: TextStyle(fontSize: 16)),
+                onPressed: () => _launchGame(GameMode.playWithBot),
+              ),
+            const SizedBox(height: 12),
+            if (widget.game.supportedModes.contains(GameMode.playWithFriend))
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.people),
+                label: const Text('Play with Friend', style: TextStyle(fontSize: 16)),
+                onPressed: () => _launchGame(GameMode.playWithFriend),
+              ),
+          ],
         ),
       ),
     );

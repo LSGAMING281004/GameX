@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../../core/models/game_meta.dart';
 
 class MiniSudokuLogic {
   static const int rows = 6;
@@ -12,9 +13,21 @@ class MiniSudokuLogic {
   late List<List<Set<int>>> notes; // User notes
   
   bool isGameOver = false;
+  GameDifficulty difficulty;
 
-  MiniSudokuLogic() {
+  MiniSudokuLogic({this.difficulty = GameDifficulty.medium}) {
     initGame();
+  }
+
+  int _cellsToRemove() {
+    switch (difficulty) {
+      case GameDifficulty.easy:
+        return 12;
+      case GameDifficulty.medium:
+        return 18;
+      case GameDifficulty.hard:
+        return 24;
+    }
   }
 
   void initGame() {
@@ -38,10 +51,15 @@ class MiniSudokuLogic {
       }
     }
 
-    // Remove ~20 cells
+    // Remove cells based on difficulty
     final random = Random();
+    int toRemove = _cellsToRemove();
     int removed = 0;
-    while (removed < 18) {
+    int maxAttempts = toRemove * 5;
+    int attempts = 0;
+
+    while (removed < toRemove && attempts < maxAttempts) {
+      attempts++;
       int r = random.nextInt(rows);
       int c = random.nextInt(cols);
       if (grid[r][c] != 0) {
@@ -110,6 +128,7 @@ class MiniSudokuLogic {
       return false;
     }
     grid[r][c] = val;
+    notes[r][c].clear();
     _checkWin();
     return true;
   }

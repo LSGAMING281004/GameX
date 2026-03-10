@@ -1,19 +1,29 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/game_layout_wrapper.dart';
+import '../../core/models/game_meta.dart';
 import 'mini_sudoku_logic.dart';
 
 class MiniSudokuScreen extends StatefulWidget {
-  const MiniSudokuScreen({super.key});
+  final GameDifficulty difficulty;
+  const MiniSudokuScreen({super.key, this.difficulty = GameDifficulty.medium});
 
   @override
   State<MiniSudokuScreen> createState() => _MiniSudokuScreenState();
 }
 
 class _MiniSudokuScreenState extends State<MiniSudokuScreen> {
-  final MiniSudokuLogic _logic = MiniSudokuLogic();
+  late MiniSudokuLogic _logic;
+  late GameDifficulty _difficulty;
   int? _selectedRow;
   int? _selectedCol;
   bool _isNoteMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _difficulty = widget.difficulty;
+    _logic = MiniSudokuLogic(difficulty: _difficulty);
+  }
 
   void _onCellTap(int r, int c) {
     setState(() {
@@ -42,7 +52,16 @@ class _MiniSudokuScreenState extends State<MiniSudokuScreen> {
 
   void _resetGame() {
     setState(() {
-      _logic.initGame();
+      _logic = MiniSudokuLogic(difficulty: _difficulty);
+      _selectedRow = null;
+      _selectedCol = null;
+    });
+  }
+
+  void _changeDifficulty(GameDifficulty d) {
+    setState(() {
+      _difficulty = d;
+      _logic = MiniSudokuLogic(difficulty: d);
       _selectedRow = null;
       _selectedCol = null;
     });
@@ -53,6 +72,8 @@ class _MiniSudokuScreenState extends State<MiniSudokuScreen> {
     return GameLayoutWrapper(
       title: 'Mini Sudoku',
       onReset: _resetGame,
+      difficulty: _difficulty,
+      onDifficultyChanged: _changeDifficulty,
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -97,7 +118,7 @@ class _MiniSudokuScreenState extends State<MiniSudokuScreen> {
     bool isSelected = _selectedRow == r && _selectedCol == c;
     bool isInitial = _logic.initialCells[r][c];
     int val = _logic.grid[r][c];
-    Set<int> notes = _logic.notes[r][c];
+    Set<int> cellNotes = _logic.notes[r][c];
 
     // Determine borders for 2x3 blocks
     BorderSide thick = const BorderSide(color: Colors.white54, width: 2);
@@ -128,7 +149,7 @@ class _MiniSudokuScreenState extends State<MiniSudokuScreen> {
                       color: isInitial ? Colors.white : Colors.blueAccent,
                     ),
                   )
-                : _buildNotes(notes),
+                : _buildNotes(cellNotes),
           ),
         ),
       ),
@@ -204,11 +225,26 @@ class _MiniSudokuScreenState extends State<MiniSudokuScreen> {
   }
 
   Widget _buildWinMessage() {
-    return const Padding(
-      padding: EdgeInsets.only(top: 20.0),
-      child: Text(
-        "Correct! Logic Mastery! 🎉",
-        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.greenAccent),
+    return Padding(
+      padding: const EdgeInsets.only(top: 20.0),
+      child: Column(
+        children: [
+          const Text(
+            "Correct! Logic Mastery! 🎉",
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.greenAccent),
+          ),
+          const SizedBox(height: 15),
+          ElevatedButton(
+            onPressed: _resetGame,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            ),
+            child: const Text("Next Puzzle"),
+          ),
+        ],
       ),
     );
   }

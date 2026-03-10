@@ -15,10 +15,16 @@ import 'games/simon_says/simon_says_screen.dart';
 import 'games/avoid_bomb/avoid_bomb_screen.dart';
 import 'games/dots_and_boxes/dots_and_boxes_screen.dart';
 import 'games/game2048/game2048_screen.dart';
-import 'games/zip/zip_screen.dart';
+
 import 'games/mini_sudoku/mini_sudoku_screen.dart';
 import 'games/queens/queens_screen.dart';
 import 'games/tango/tango_screen.dart';
+import 'games/minesweeper/minesweeper_screen.dart';
+import 'games/crossword/crossword_screen.dart';
+import 'games/wordle/wordle_screen.dart';
+import 'games/password/password_screen.dart';
+import 'games/not_a_robot/not_a_robot_screen.dart';
+import 'games/word_search/word_search_screen.dart';
 import 'core/models/game_meta.dart';
 
 void main() {
@@ -62,16 +68,25 @@ class MultiGameApp extends StatelessWidget {
       ),
       initialRoute: '/',
       onGenerateRoute: (settings) {
-        // Here we handle routing based on the game's route from GameMeta.
-        // We pass the selected GameMode as an argument.
         WidgetBuilder builder;
+        final args = settings.arguments;
+        
+        // Extract GameRouteArgs if available
+        GameRouteArgs routeArgs;
+        if (args is GameRouteArgs) {
+          routeArgs = args;
+        } else if (args is GameMode) {
+          routeArgs = GameRouteArgs(mode: args);
+        } else {
+          routeArgs = const GameRouteArgs();
+        }
+        
         switch (settings.name) {
           case '/':
             builder = (BuildContext _) => const HomeScreen();
             break;
           case '/game/tictactoe':
-            final GameMode mode = settings.arguments as GameMode? ?? GameMode.playWithBot;
-            builder = (BuildContext _) => TicTacToeScreen(mode: mode);
+            builder = (BuildContext _) => TicTacToeScreen(mode: routeArgs.mode);
             break;
           case '/game/memory':
             builder = (BuildContext _) => const MemoryGameScreen();
@@ -112,20 +127,37 @@ class MultiGameApp extends StatelessWidget {
           case '/game/game2048':
             builder = (BuildContext _) => const Game2048Screen();
             break;
-          case '/game/zip':
-            builder = (BuildContext _) => const ZipScreen();
-            break;
-          case '/game/mini_sudoku':
-            builder = (BuildContext _) => const MiniSudokuScreen();
-            break;
-          case '/game/queens':
-            builder = (BuildContext _) => const QueensScreen();
-            break;
-          case '/game/tango':
-            builder = (BuildContext _) => const TangoScreen();
-            break;
           case '/game/connect_four':
             builder = (BuildContext _) => const ConnectFourScreen();
+            break;
+          case '/game/wordle':
+            builder = (BuildContext _) => const WordleScreen();
+            break;
+          case '/game/password':
+            builder = (BuildContext _) => const PasswordScreen();
+            break;
+          case '/game/not_a_robot':
+            builder = (BuildContext _) => const NotARobotScreen();
+            break;
+          case '/game/word_search':
+            builder = (BuildContext _) => const WordSearchScreen();
+            break;
+          // Games with difficulty support
+          case '/game/tango':
+            builder = (BuildContext _) => TangoScreen(difficulty: routeArgs.difficulty);
+            break;
+          case '/game/queens':
+            builder = (BuildContext _) => QueensScreen(difficulty: routeArgs.difficulty);
+            break;
+
+          case '/game/mini_sudoku':
+            builder = (BuildContext _) => MiniSudokuScreen(difficulty: routeArgs.difficulty);
+            break;
+          case '/game/minesweeper':
+            builder = (BuildContext _) => MinesweeperScreen(difficulty: routeArgs.difficulty);
+            break;
+          case '/game/crossword':
+            builder = (BuildContext _) => CrosswordScreen(difficulty: routeArgs.difficulty);
             break;
           default:
             builder = (BuildContext _) => const Scaffold(

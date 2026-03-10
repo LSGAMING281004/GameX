@@ -38,29 +38,29 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
               children: [
                 _buildScoreHeader(),
                 const SizedBox(height: 24),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return GridView.builder(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                        ),
-                        itemCount: _logic.cards.length,
-                        itemBuilder: (context, index) {
-                          return _CardWidget(
-                            card: _logic.cards[index],
-                            onTap: () {
-                              _logic.onCardTap(index, () {
-                                if (mounted) setState(() {});
-                              });
-                            },
-                          );
-                        },
-                      );
-                    },
-                  ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 4,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                      ),
+                      itemCount: _logic.cards.length,
+                      itemBuilder: (context, index) {
+                        return _CardWidget(
+                          card: _logic.cards[index],
+                          onTap: () {
+                            _logic.onCardTap(index, () {
+                              if (mounted) setState(() {});
+                            });
+                          },
+                        );
+                      },
+                    );
+                  },
                 ),
                 if (_logic.isGameOver) _buildWinMessage(),
               ],

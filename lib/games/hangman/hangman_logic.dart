@@ -4,7 +4,7 @@ class HangmanLogic {
   static const List<String> wordBank = [
     'FLUTTER', 'DART', 'WIDGET', 'SCAFFOLD', 'ANDROID', 
     'KOTLIN', 'PYTHON', 'PROGRAM', 'MOBILE', 'PIXEL',
-    'GAMEX', 'LOGIC', 'VECTOR', 'HUB', 'DESKTOP'
+    'GAMEX', 'LOGIC', 'VECTOR', 'HUB', 'DESKTOP', 'SUN', 'MOON'
   ];
 
   late String targetWord;

@@ -90,13 +90,8 @@ class SnakeGameLogic {
   bool _isWallCollision(int head, int nextHead) {
     if (direction == SnakeDirection.up && nextHead < 0) return true;
     if (direction == SnakeDirection.down && nextHead >= rowCount * colCount) return true;
-    if (direction == SnakeDirection.left && head % colCount == 0 && nextHead == head - 1) return false; // wrap logic
-    if (direction == SnakeDirection.right && head % colCount == colCount - 1 && nextHead == head + 1) return false; // wrap logic
-    
-    // Actually, "Avoid hitting the wall" implies no wrap around.
     if (direction == SnakeDirection.left && head % colCount == 0) return true;
     if (direction == SnakeDirection.right && head % colCount == colCount - 1) return true;
-    
     return false;
   }
 

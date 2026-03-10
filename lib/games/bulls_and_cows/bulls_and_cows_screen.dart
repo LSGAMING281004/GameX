@@ -65,7 +65,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen> {
                 const SizedBox(height: 30),
                 _buildInputArea(),
                 const SizedBox(height: 30),
-                Expanded(child: _buildGuessHistory()),
+                _buildGuessHistory(),
               ],
             ),
           ),
@@ -148,6 +148,8 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen> {
     }
 
     return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: _logic.guesses.length,
       itemBuilder: (context, index) {
         final result = _logic.guesses[index];
